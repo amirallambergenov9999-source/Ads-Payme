@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADS PAYME — Reklama kórip pul tabıw</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>ADS PAYME</h1>
+</header>
+
+<div class="container">
+    <!-- Balans kartochkası -->
+    <div class="balance-card">
+        <div class="balance-title">Sizdiń ulıwma balansıńız</div>
+        <div class="balance-amount"><span id="balance">0</span> som</div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text">
+            Payme arqalı shıǵarıw ushın: <b id="percentText">0%</b> (100 000 som)
+        </div>
+    </div>
+
+    <!-- Reklama kóriw aynası -->
+    <div class="info-card ad-window" id="adWindow">
+        <h3 class="ad-title">📺 Reklama kórsetilmekte...</h3>
+        <p class="ad-timer-text">
+            Iltimas, reklama pitkenshe kútiń: <b id="timerText">15</b> sekund
+        </p>
+        <div class="ad-placeholder">
+            [Bul jerde reklama banneri yamasa videosı kórsetiledi]
+        </div>
+    </div>
+
+    <!-- Tiykarǵı túymeler -->
+    <div class="action-buttons">
+        <button class="btn btn-watch" id="watchBtn" onclick="startAd()">▶ Reklama (+10 som)</button>
+        <button class="btn btn-withdraw" onclick="openWithdraw()">💳 Payme shıǵarıw</button>
+    </div>
+
+    <!-- Payme shıǵarıw aynası -->
+    <div class="info-card hidden-box" id="withdrawBox">
+        <h3>💳 Payme arqalı pul shıǵarıw</h3>
+        <p class="sub-text">Minimal shıǵarıw summası: <b>100 000 som</b></p>
+        <div class="ref-box">
+            <input type="text" class="ref-input" id="cardNumber" placeholder="8600 **** **** **** (Karta nomeri)">
+            <button class="btn-copy btn-payme-send" onclick="submitWithdraw()">Jiberiw</button>
+        </div>
+    </div>
+
+    <!-- Statistika hám Tarifler -->
+    <div class="info-card">
+        <h3>📊 Sizdiń statistikańız</h3>
+        <div class="stat-row">
+            <span>Kórilgen reklamalar:</span>
+            <span class="stat-value"><span id="adCount">0</span> dana</span>
+        </div>
+        <div class="stat-row">
+            <span>Shaqırılǵan doslar:</span>
+            <span class="stat-value"><span id="refCount">0</span> dos</span>
+        </div>
+        <div class="stat-row">
+            <span>Tarifler (Reklama):</span>
+            <span class="tarif-note">1 = 10s | 100 = 1k | 10k = 100k</span>
+        </div>
+        <div class="stat-row">
+            <span>Tarifler (Doslar):</span>
+            <span class="tarif-note">1 = 100s | 100 = 10k | 1k = 100k</span>
+        </div>
+    </div>
+
+    <!-- Dos shaqırıw bólimi -->
+    <div class="info-card">
+        <h3>👥 Dos shaqırıw (+100 som)</h3>
+        <p class="sub-text">Hár bir dizimnen ótken dos ushın 100 som bonus beriledi.</p>
+        <div class="ref-box">
+            <input type="text" class="ref-input" id="refLink" value="https://adspayme.uz" readonly>
+            <button class="btn-copy" onclick="copyRef()">Kóshiriw</button>
+        </div>
+        <button class="btn-test-friend" onclick="addTestFriend()">
+            + Test ushın 1 dos qosıw (+100 som)
+        </button>
+    </div>
+</div>
+
+<script>
+    let balance = 0;
+    let adCount = 0;
+    let refCount = 0;
+    const minWithdraw = 100000;
+
+    function updateUI() {
+        document.getElementById('balance').innerText = balance.toLocaleString();
+        document.getElementById('adCount').innerText = adCount;
+        document.getElementById('refCount').innerText = refCount;
+
+        let percent = Math.min((balance / minWithdraw) * 100, 100).toFixed(1);
+        document.getElementById('progressBar').style.width = percent + '%';
+        document.getElementById('percentText').innerText = percent + '%';
+    }
+
+    function startAd() {
+        const btn = document.getElementById('watchBtn');
+        const adWindow = document.getElementById('adWindow');
+        const timerText = document.getElementById('timerText');
+        let timeLeft = 15;
+
+        btn.disabled = true;
+        btn.style.opacity = '0.6';
+        adWindow.style.display = 'block';
+        timerText.innerText = timeLeft;
+
+        const timer = setInterval(() => {
+            timeLeft--;
+            timerText.innerText = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                balance += 10;
+                adCount += 1;
+                updateUI();
+
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                adWindow.style.display = 'none';
+                alert("✅ +10 som balansıńızǵa qosıldı!");
+            }
+        }, 1000);
+    }
+
+    function openWithdraw() {
+        const box = document.getElementById('withdrawBox');
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function submitWithdraw() {
+        const card = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+        if (balance < minWithdraw) {
+            alert(`Pul shıǵarıw ushın keminde 100 000 som jıynawıńız kerek! Házirgi balans: ${balance.toLocaleString()} som.`);
+            return;
+        }
+        if (card.length < 16 || isNaN(card)) {
+            alert("Iltimas, 16 sanlı karta nomerin durıs kiritiń!");
+            return;
+        }
+        alert(`Sorawıńız qabıl etildi! ${balance.toLocaleString()} som ${card} kartasına Payme arqalı ótkeriledi.`);
+        balance = 0;
+        updateUI();
+        document.getElementById('withdrawBox').style.display = 'none';
+    }
+
+    function copyRef() {
+        const copyText = document.getElementById("refLink");
+        copyText.select();
+        navigator.clipboard.writeText(copyText.value);
+        alert("Silteme kóshirildi: " + copyText.value);
+    }
+
+    function addTestFriend() {
+        balance += 100;
+        refCount += 1;
+        updateUI();
+    }
+</script>
+
+</body>
+</html>
