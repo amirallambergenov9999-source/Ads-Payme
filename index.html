@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ads-Pay | Reklama ko‘rib pul ishlang</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Harakatlanuvchi neon orqa fon -->
+<div class="bg-animation">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+</div>
+
+<div class="container">
+    <header>
+        <div class="logo-wrap">
+            <div class="logo-icon">⚡</div>
+            <div class="logo">Ads-Pay</div>
+        </div>
+        <button class="admin-trigger" onclick="openAdmin()">⚙️ Admin</button>
+    </header>
+
+    <!-- 3D Grafikali Balans Kartasi -->
+    <div class="balance-card">
+        <div class="card-glow"></div>
+        <div class="balance-top">
+            <div>
+                <div class="balance-subtitle">Joriy balans</div>
+                <div class="balance-amount"><span id="balance">0</span> <small>so‘m</small></div>
+            </div>
+            <!-- Oltin tanga va hamyon SVG grafikasi -->
+            <div class="wallet-graphic">
+                <svg viewBox="0 0 64 64" width="58" height="58">
+                    <defs>
+                        <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#fde047"/>
+                            <stop offset="100%" stop-color="#eab308"/>
+                        </linearGradient>
+                        <linearGradient id="walletGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#1d4ed8"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="44" cy="18" r="12" fill="url(#coinGrad)" stroke="#fef08a" stroke-width="2"/>
+                    <text x="44" y="22" font-size="12" font-weight="bold" fill="#854d0e" text-anchor="middle">$</text>
+                    <rect x="10" y="22" width="42" height="30" rx="8" fill="url(#walletGrad)"/>
+                    <rect x="36" y="31" width="18" height="12" rx="4" fill="#0f172a"/>
+                    <circle cx="42" cy="37" r="2.5" fill="#38bdf8"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="balance-info">
+            <span>Minimal yechish: 100 000 so‘m</span>
+            <span class="cyan-text"><b id="percentText">0</b>%</span>
+        </div>
+    </div>
+
+    <!-- Menyu tugmalari -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('ads', this)">🎬 Reklama</button>
+        <button class="tab-btn" onclick="switchTab('friends', this)">👥 Do‘stlar</button>
+        <button class="tab-btn" onclick="switchTab('withdraw', this)">💳 Yechish</button>
+        <button class="tab-btn" onclick="switchTab('feedback', this)">💬 Fikr</button>
+    </div>
+
+    <!-- 1. REKLAMA BO'LIMI -->
+    <div id="tab-ads" class="tab-content active">
+        <div class="section-box">
+            <div class="section-title">Reklama ko‘rib pul ishlash</div>
+            <div class="ad-box">
+                <!-- Reklama ekrani illustratsiyasi -->
+                <div class="ad-illustration">
+                    <svg viewBox="0 0 120 80" width="110" height="75">
+                        <rect x="10" y="10" width="100" height="60" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                        <circle cx="60" cy="40" r="16" fill="#2563eb" opacity="0.9"/>
+                        <polygon points="56,32 56,48 69,40" fill="#ffffff"/>
+                        <circle cx="95" cy="20" r="4" fill="#22c55e"/>
+                    </svg>
+                </div>
+                <p id="adText">Har bir ko‘rilgan reklama uchun <b>+10 so‘m</b> beriladi</p>
+                <div class="timer" id="timerDisplay" style="display: none;">5</div>
+            </div>
+            <button class="btn btn-glow" id="watchBtn" onclick="startAd()">▶ Reklama ko‘rish (+10 so‘m)</button>
+        </div>
+    </div>
+
+    <!-- 2. DO'ST QO'SHISH BO'LIMI -->
+    <div id="tab-friends" class="tab-content">
+        <div class="section-box">
+            <div class="section-title">Do‘st taklif qilish (+50 so‘m)</div>
+            <div class="gift-banner">
+                <svg viewBox="0 0 64 64" width="50" height="50">
+                    <rect x="12" y="28" width="40" height="26" rx="4" fill="#2563eb"/>
+                    <rect x="8" y="20" width="48" height="10" rx="3" fill="#38bdf8"/>
+                    <rect x="29" y="20" width="6" height="34" fill="#fde047"/>
+                    <path d="M32 20 C22 10, 14 18, 26 20 Z" fill="#fde047"/>
+                    <path d="M32 20 C42 10, 50 18, 38 20 Z" fill="#fde047"/>
+                </svg>
+                <div>
+                    <div style="font-weight: bold; color: #f8fafc;">Bonus tizimi faol!</div>
+                    <div style="font-size: 12px; color: #94a3b8;">Har bir do‘stingiz uchun 50 so‘m oling</div>
+                </div>
+            </div>
+            <div class="ref-link-box" id="refLink">https://ads-pay.uz</div>
+            <button class="btn" onclick="copyRefLink()">📋 Havolani nusxalash</button>
+            <button class="btn btn-secondary" onclick="simulateFriendInvite()">➕ +1 Do‘st qo‘shishni sinash (+50 so‘m)</button>
+            <div class="friend-stats">
+                Taklif qilingan do‘stlar: <b id="friendCount" class="cyan-text">0</b> ta
+            </div>
+            <div class="status-msg" id="refMsg"></div>
+        </div>
+    </div>
+
+    <!-- 3. PUL YECHISH BO'LIMI -->
+    <div id="tab-withdraw" class="tab-content">
+        <div class="section-box">
+            <div class="section-title">Kartaga pul yechish</div>
+            <div class="card-preview">
+                <div style="font-size: 11px; color: #38bdf8;">UZCARD / HUMO</div>
+                <div style="font-size: 16px; letter-spacing: 2px; margin: 8px 0;">8600 •••• •••• ••••</div>
+                <div style="font-size: 11px; color: #94a3b8;">Minimal summa: 100 000 so‘m</div>
+            </div>
+            <input type="text" id="cardNumber" placeholder="Karta raqami (8600 / 9860 ...)" maxlength="19">
+            <input type="text" id="userName" placeholder="Ism familiyangiz">
+            <button class="btn btn-glow" id="withdrawBtn" onclick="withdrawMoney()" disabled>Kartaga yechish (100 000 so‘m kerak)</button>
+            <div class="status-msg" id="statusMsg"></div>
+        </div>
+    </div>
+
+    <!-- 4. FIKR VA XATOLIKLAR BO'LIMI -->
+    <div id="tab-feedback" class="tab-content">
+        <div class="section-box">
+            <div class="section-title">Sayt xatosi yoki fikr yozish</div>
+            <p class="muted-text">
+                Saytda biron xato topsangiz yoki taklifingiz bo‘lsa yozing. Xabar to‘g‘ridan-to‘g‘ri adminga boradi.
+            </p>
+            <input type="text" id="fbUser" placeholder="Ismingiz yoki Telegram @username">
+            <textarea id="fbText" rows="4" placeholder="Xatolik yoki fikringizni batafsil yozing..."></textarea>
+            <button class="btn" onclick="sendFeedback()">✉️ Adminga yuborish</button>
+            <div class="status-msg" id="fbMsg"></div>
+        </div>
+    </div>
+
+    <!-- 5. ADMIN PANEL BO'LIMI -->
+    <div id="tab-admin" class="tab-content">
+        <div class="section-box">
+            <div class="admin-header">
+                <div class="section-title" style="margin-bottom: 0;">Admin Boshqaruv Paneli</div>
+                <button class="close-admin-btn" onclick="switchTab('ads', document.querySelector('.tab-btn'))">Yopish</button>
+            </div>
+            
+            <div class="admin-stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Ko‘rilgan reklamalar</div>
+                    <div id="adminTotalAds" class="stat-value">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Jami balans</div>
+                    <div id="adminTotalBal" class="stat-value">0 so‘m</div>
+                </div>
+            </div>
+
+            <div class="admin-list-title">Pul yechish so‘rovlari:</div>
+            <div id="adminWithdrawList" class="admin-list-box"></div>
+
+            <div class="admin-list-title">Kelgan fikr va xatoliklar:</div>
+            <div id="adminFeedbackList"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
